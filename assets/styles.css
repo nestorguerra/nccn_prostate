@@ -1,0 +1,374 @@
+/* ============================================================
+     OncoPróstata — prototipo de demostración
+     Estética: vidrio translúcido tipo Apple (Liquid Glass)
+     Contenido clínico: ILUSTRATIVO. No es NCCN. Requiere validación.
+     ============================================================ */
+
+  :root{
+    /* --- Color: superficies de vidrio --- */
+    --glass:           rgba(255,255,255,0.55);
+    --glass-strong:    rgba(255,255,255,0.72);
+    --glass-soft:      rgba(255,255,255,0.38);
+    --glass-border:    rgba(255,255,255,0.65);
+    --hairline:        rgba(60,70,90,0.10);
+
+    /* --- Color: texto (grises Apple) --- */
+    --ink:             #1b1f27;
+    --ink-2:           #5b6472;
+    --ink-3:           #8a93a3;
+
+    /* --- Color: acentos --- */
+    --blue:            #0a84ff;   /* control interactivo iOS */
+    --teal:            #0e9aa7;   /* acento clínico */
+
+    /* --- Color: escala de riesgo (aquí el color SÍ informa) --- */
+    --r-bajo:          #34c759;
+    --r-interm:        #ff9f0a;
+    --r-alto:          #ff6b35;
+    --r-meta:          #ff3b30;
+
+    /* --- Forma / profundidad --- */
+    --radius:          22px;
+    --radius-sm:       15px;
+    --radius-lg:       28px;
+    --blur:            saturate(170%) blur(26px);
+    --blur-bar:        saturate(180%) blur(34px);
+    --shadow:          0 10px 34px rgba(28,40,60,0.12), inset 0 1px 0 rgba(255,255,255,0.7);
+    --shadow-sm:       0 4px 16px rgba(28,40,60,0.10), inset 0 1px 0 rgba(255,255,255,0.6);
+
+    --font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text",
+            system-ui, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+
+  *{ box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html,body{ height:100%; margin:0; }
+  body{
+    font-family:var(--font);
+    color:var(--ink);
+    -webkit-font-smoothing:antialiased;
+    text-rendering:optimizeLegibility;
+    overflow:hidden;
+    /* Fondo mesh: da textura para que el desenfoque tenga algo que difuminar */
+    background:
+      radial-gradient(42% 38% at 12% 8%,  rgba(140,205,255,0.55) 0%, rgba(140,205,255,0) 60%),
+      radial-gradient(46% 40% at 88% 6%,  rgba(190,170,245,0.50) 0%, rgba(190,170,245,0) 62%),
+      radial-gradient(50% 45% at 82% 96%, rgba(120,225,210,0.48) 0%, rgba(120,225,210,0) 60%),
+      radial-gradient(48% 46% at 8% 92%,  rgba(255,205,180,0.45) 0%, rgba(255,205,180,0) 60%),
+      linear-gradient(160deg, #eef4f9 0%, #dde8f1 48%, #e7eef5 100%);
+    background-attachment:fixed;
+  }
+
+  /* Lienzo del teléfono */
+  #app{
+    position:relative;
+    width:100%;
+    max-width:440px;
+    height:100dvh;
+    margin:0 auto;
+    overflow:hidden;
+    isolation:isolate;
+  }
+  /* En pantallas grandes, marco flotante para que se lea como móvil */
+  @media (min-width:560px){
+    body{ display:flex; align-items:center; justify-content:center; }
+    #app{
+      height:min(940px, 96dvh);
+      border-radius:46px;
+      box-shadow:0 40px 120px rgba(20,35,60,0.30), 0 0 0 1px rgba(255,255,255,0.5) inset;
+      overflow:hidden;
+    }
+  }
+
+  /* ---------- Barra superior ---------- */
+  .topbar{
+    position:absolute; top:0; left:0; right:0; z-index:40;
+    padding:calc(env(safe-area-inset-top) + 12px) 18px 12px;
+    background:linear-gradient(180deg, rgba(255,255,255,0.62), rgba(255,255,255,0.30));
+    backdrop-filter:var(--blur-bar); -webkit-backdrop-filter:var(--blur-bar);
+    border-bottom:1px solid var(--hairline);
+    display:flex; align-items:center; gap:12px;
+    transition:padding .2s ease;
+  }
+  .topbar .tb-left{ width:30px; display:flex; }
+  .topbar .tb-right{ width:30px; display:flex; justify-content:flex-end; }
+  .topbar h1{
+    flex:1; margin:0; text-align:center;
+    font-size:17px; font-weight:600; letter-spacing:-0.2px;
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  }
+  .topbar .subtitle{
+    display:block; font-size:11px; font-weight:500; color:var(--ink-3);
+    letter-spacing:0.2px; margin-top:1px;
+  }
+  .iconbtn{
+    width:30px; height:30px; border:none; background:transparent; padding:0;
+    color:var(--blue); cursor:pointer; display:flex; align-items:center; justify-content:center;
+    border-radius:50%; transition:background .15s, transform .1s;
+  }
+  .iconbtn:active{ transform:scale(.9); background:rgba(10,132,255,0.12); }
+  .iconbtn svg{ width:23px; height:23px; }
+  .backbtn{ color:var(--blue); font-size:16px; font-weight:400; display:flex; align-items:center; gap:1px; }
+
+  .demochip{
+    position:absolute; z-index:41; top:calc(env(safe-area-inset-top) + 56px); left:50%;
+    transform:translateX(-50%);
+    font-size:10.5px; font-weight:600; letter-spacing:0.3px; color:#9a6a00;
+    background:rgba(255,214,10,0.32); border:1px solid rgba(255,184,0,0.45);
+    padding:3px 10px; border-radius:20px; backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px);
+    pointer-events:none; white-space:nowrap;
+  }
+
+  /* ---------- Zona scroll ---------- */
+  .scroll{
+    position:absolute; inset:0; z-index:10;
+    overflow-y:auto; -webkit-overflow-scrolling:touch;
+    padding:calc(env(safe-area-inset-top) + 92px) 16px calc(env(safe-area-inset-bottom) + 96px);
+    scroll-behavior:smooth;
+  }
+  .scroll::-webkit-scrollbar{ width:0; background:transparent; }
+
+  .largetitle{
+    font-size:32px; font-weight:700; letter-spacing:-0.6px; margin:4px 2px 2px;
+  }
+  .largetitle .accent{ color:var(--teal); }
+  .lt-sub{ font-size:14px; color:var(--ink-2); margin:0 2px 18px; }
+
+  .sectionlabel{
+    font-size:12.5px; font-weight:600; color:var(--ink-3);
+    text-transform:uppercase; letter-spacing:0.6px;
+    margin:22px 6px 9px;
+  }
+
+  /* ---------- Tarjeta de vidrio ---------- */
+  .card{
+    background:var(--glass);
+    backdrop-filter:var(--blur); -webkit-backdrop-filter:var(--blur);
+    border:1px solid var(--glass-border);
+    border-radius:var(--radius);
+    box-shadow:var(--shadow);
+    padding:16px;
+    margin-bottom:14px;
+  }
+  .card.tap{ cursor:pointer; transition:transform .12s ease, box-shadow .2s; }
+  .card.tap:active{ transform:scale(.985); box-shadow:var(--shadow-sm); }
+
+  /* ---------- Tarjeta de paciente ---------- */
+  .patient{ display:flex; align-items:center; gap:14px; }
+  .avatar{
+    width:46px; height:46px; border-radius:50%; flex:none;
+    display:flex; align-items:center; justify-content:center;
+    font-weight:600; font-size:16px; color:#fff;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,0.4), 0 4px 10px rgba(0,0,0,0.12);
+  }
+  .patient .pmeta{ flex:1; min-width:0; }
+  .patient .pname{ font-size:16.5px; font-weight:600; letter-spacing:-0.2px; }
+  .patient .psub{ font-size:13px; color:var(--ink-2); margin-top:1px; }
+  .patient .pchev{ color:var(--ink-3); flex:none; }
+  .patient .pchev svg{ width:18px; height:18px; }
+
+  .pstat{ display:flex; gap:18px; margin-top:13px; padding-top:13px; border-top:1px solid var(--hairline); }
+  .pstat .item{ flex:1; }
+  .pstat .k{ font-size:11px; color:var(--ink-3); font-weight:600; letter-spacing:0.3px; text-transform:uppercase; }
+  .pstat .v{ font-size:17px; font-weight:600; font-variant-numeric:tabular-nums; margin-top:2px; }
+  .pstat .v small{ font-size:11px; font-weight:500; color:var(--ink-3); }
+
+  /* ---------- Insignia de riesgo ---------- */
+  .riskbadge{
+    display:inline-flex; align-items:center; gap:6px;
+    font-size:12px; font-weight:600; letter-spacing:0.1px;
+    padding:4px 10px 4px 8px; border-radius:20px; color:#fff;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,0.35);
+  }
+  .riskbadge .dot{ width:7px; height:7px; border-radius:50%; background:rgba(255,255,255,0.9); }
+
+  /* ---------- Medidor de riesgo (elemento firma) ---------- */
+  .riskmeter{ display:flex; gap:6px; margin:14px 0 6px; }
+  .riskmeter .seg{
+    flex:1; height:9px; border-radius:6px;
+    background:rgba(120,130,150,0.16);
+    box-shadow:inset 0 1px 2px rgba(0,0,0,0.06);
+    position:relative; overflow:hidden;
+    transition:background .4s ease;
+  }
+  .riskmeter .seg.on::after{
+    content:""; position:absolute; inset:0; border-radius:6px;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,0.5), 0 0 12px var(--glow);
+    background:var(--fill);
+  }
+  .meterlabels{ display:flex; gap:6px; }
+  .meterlabels span{ flex:1; text-align:center; font-size:9.5px; font-weight:600; color:var(--ink-3); letter-spacing:0.2px; }
+  .meterlabels span.active{ color:var(--ink); }
+
+  .riskmeter.big .seg{ height:13px; border-radius:8px; }
+
+  /* ---------- Segmented control (iOS) ---------- */
+  .segmented{
+    display:flex; gap:3px; padding:3px; border-radius:13px;
+    background:rgba(118,128,148,0.14);
+    backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px);
+    margin:2px 0 18px;
+  }
+  .segmented button{
+    flex:1; min-width:0; border:none; background:transparent; cursor:pointer;
+    font-family:var(--font); font-size:12px; font-weight:600; color:var(--ink-2);
+    padding:7px 3px; border-radius:10px; transition:color .2s; letter-spacing:-0.2px;
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  }
+  @media (max-width:360px){
+    .segmented{ gap:2px; }
+    .segmented button{ font-size:10.5px; padding:7px 2px; letter-spacing:-0.3px; }
+  }
+  @media (max-width:340px){
+    .segmented button{ font-size:9.5px; letter-spacing:-0.4px; }
+  }
+  .segmented button.active{
+    color:var(--ink); background:var(--glass-strong);
+    box-shadow:0 2px 8px rgba(0,0,0,0.10), inset 0 1px 0 rgba(255,255,255,0.8);
+  }
+
+  /* ---------- Filas de dato clínico ---------- */
+  .datarow{ display:flex; align-items:flex-start; justify-content:space-between; padding:11px 0; border-bottom:1px solid var(--hairline); gap:14px; }
+  .datarow:last-child{ border-bottom:none; }
+  .datarow .dl{ font-size:14px; color:var(--ink-2); }
+  .datarow .dl .hint{ display:block; font-size:11.5px; color:var(--ink-3); margin-top:1px; }
+  .datarow .dv{ font-size:15px; font-weight:600; text-align:right; font-variant-numeric:tabular-nums; }
+  .datarow .dv .unit{ font-size:11px; font-weight:500; color:var(--ink-3); }
+
+  .pill{
+    display:inline-block; font-size:11.5px; font-weight:600; padding:3px 9px; border-radius:14px;
+    background:rgba(10,132,255,0.12); color:var(--blue); margin:3px 4px 0 0;
+  }
+  .pill.gray{ background:rgba(120,130,150,0.16); color:var(--ink-2); }
+  .pill.warn{ background:rgba(255,159,10,0.16); color:#b86a00; }
+  .pill.bad{ background:rgba(255,59,48,0.14); color:#c8302a; }
+  .pill.good{ background:rgba(52,199,89,0.16); color:#1f8f44; }
+
+  /* ---------- Tarjetas de tratamiento (expandibles) ---------- */
+  .txcard{
+    background:var(--glass); backdrop-filter:var(--blur); -webkit-backdrop-filter:var(--blur);
+    border:1px solid var(--glass-border); border-radius:var(--radius-sm);
+    box-shadow:var(--shadow-sm); margin-bottom:11px; overflow:hidden;
+  }
+  .txcard .txhead{ display:flex; align-items:center; gap:13px; padding:14px; cursor:pointer; }
+  .txcard .txicon{ width:38px; height:38px; border-radius:11px; flex:none; display:flex; align-items:center; justify-content:center; color:#fff; }
+  .txcard .txicon svg{ width:21px; height:21px; }
+  .txcard .txt{ flex:1; min-width:0; }
+  .txcard .txname{ font-size:15px; font-weight:600; letter-spacing:-0.2px; }
+  .txcard .txtag{ font-size:12px; color:var(--ink-2); margin-top:1px; }
+  .txcard .txexp{ color:var(--ink-3); transition:transform .25s ease; }
+  .txcard .txexp svg{ width:18px; height:18px; }
+  .txcard.open .txexp{ transform:rotate(180deg); }
+  .txbody{ max-height:0; opacity:0; overflow:hidden; transition:max-height .3s ease, opacity .25s ease, padding .3s ease; padding:0 14px; }
+  .txcard.open .txbody{ max-height:520px; opacity:1; padding:0 14px 15px; }
+  .txbody p{ font-size:13.5px; line-height:1.5; color:var(--ink-2); margin:6px 0; }
+  .txbody .consid{ font-size:12px; font-weight:700; color:var(--ink-3); text-transform:uppercase; letter-spacing:0.5px; margin-top:12px; }
+  .txcard.recommended{ border-color:rgba(14,154,167,0.5); box-shadow:0 6px 20px rgba(14,154,167,0.18), inset 0 1px 0 rgba(255,255,255,0.6); }
+  .recflag{ font-size:10.5px; font-weight:700; color:var(--teal); background:rgba(14,154,167,0.14); padding:2px 8px; border-radius:12px; letter-spacing:0.3px; }
+
+  /* ---------- Gráfico PSA ---------- */
+  .chartwrap{ position:relative; width:100%; }
+  .chartwrap svg{ width:100%; height:auto; display:block; }
+  .chartlegend{ display:flex; gap:16px; flex-wrap:wrap; margin-top:10px; }
+  .chartlegend .lg{ display:flex; align-items:center; gap:6px; font-size:11.5px; color:var(--ink-2); }
+  .chartlegend .lg .sw{ width:16px; height:3px; border-radius:2px; }
+  .chartlegend .lg .sw.dash{ background:repeating-linear-gradient(90deg, var(--r-alto) 0 4px, transparent 4px 7px); height:2px; }
+
+  /* ---------- Botones de acción ---------- */
+  .btn{
+    display:flex; align-items:center; justify-content:center; gap:8px;
+    width:100%; border:none; cursor:pointer; font-family:var(--font);
+    font-size:16px; font-weight:600; letter-spacing:-0.2px;
+    padding:15px; border-radius:16px; color:#fff;
+    background:linear-gradient(180deg, #3a9bff, var(--blue));
+    box-shadow:0 8px 20px rgba(10,132,255,0.32), inset 0 1px 0 rgba(255,255,255,0.4);
+    transition:transform .1s, box-shadow .2s;
+  }
+  .btn:active{ transform:scale(.98); box-shadow:0 4px 12px rgba(10,132,255,0.28); }
+  .btn.secondary{ background:var(--glass-strong); color:var(--blue); box-shadow:var(--shadow-sm); }
+  .btn.teal{ background:linear-gradient(180deg,#1cc0ce,var(--teal)); box-shadow:0 8px 20px rgba(14,154,167,0.30), inset 0 1px 0 rgba(255,255,255,0.4); }
+
+  /* ---------- Formulario ---------- */
+  .field{ margin-bottom:16px; }
+  .field label{ display:block; font-size:12.5px; font-weight:600; color:var(--ink-2); margin:0 4px 7px; letter-spacing:0.1px; }
+  .field input, .field select{
+    width:100%; font-family:var(--font); font-size:16px; color:var(--ink);
+    padding:13px 14px; border-radius:14px; border:1px solid var(--glass-border);
+    background:var(--glass-strong); box-shadow:var(--shadow-sm);
+    appearance:none; -webkit-appearance:none;
+  }
+  .field input:focus, .field select:focus{ outline:none; border-color:var(--blue); box-shadow:0 0 0 3px rgba(10,132,255,0.18); }
+  .field .selwrap{ position:relative; }
+  .field .selwrap::after{ content:""; position:absolute; right:15px; top:50%; width:9px; height:9px; border-right:2px solid var(--ink-3); border-bottom:2px solid var(--ink-3); transform:translateY(-70%) rotate(45deg); pointer-events:none; }
+  .inlinehint{ font-size:11.5px; color:var(--ink-3); margin:-9px 4px 16px; }
+
+  /* ---------- Resultado calculadora ---------- */
+  .resultcard{ text-align:center; }
+  .resultcard .rlabel{ font-size:13px; font-weight:600; color:var(--ink-3); text-transform:uppercase; letter-spacing:0.6px; }
+  .resultcard .rgroup{ font-size:30px; font-weight:700; letter-spacing:-0.5px; margin:6px 0 2px; }
+  .resultcard .rwhy{ font-size:13px; color:var(--ink-2); line-height:1.5; margin-top:10px; text-align:left; }
+
+  /* ---------- Banner clínico ---------- */
+  .clinicalnote{
+    font-size:11.5px; line-height:1.5; color:var(--ink-3);
+    background:rgba(255,255,255,0.30); border:1px dashed rgba(120,130,150,0.35);
+    border-radius:14px; padding:11px 13px; margin:6px 0 4px;
+  }
+  .clinicalnote b{ color:var(--ink-2); }
+
+  /* ---------- Tab bar inferior ---------- */
+  .tabbar{
+    position:absolute; left:0; right:0; bottom:0; z-index:40;
+    display:flex; padding:8px 14px calc(env(safe-area-inset-bottom) + 8px);
+    background:linear-gradient(0deg, rgba(255,255,255,0.66), rgba(255,255,255,0.32));
+    backdrop-filter:var(--blur-bar); -webkit-backdrop-filter:var(--blur-bar);
+    border-top:1px solid var(--hairline);
+  }
+  .tabbar button{
+    flex:1; border:none; background:transparent; cursor:pointer; font-family:var(--font);
+    display:flex; flex-direction:column; align-items:center; gap:3px;
+    color:var(--ink-3); font-size:10.5px; font-weight:600; letter-spacing:0.1px;
+    padding:4px 0; transition:color .2s, transform .1s;
+  }
+  .tabbar button svg{ width:25px; height:25px; }
+  .tabbar button.active{ color:var(--blue); }
+  .tabbar button:active{ transform:scale(.92); }
+
+  /* ---------- Hoja modal (sheet) ---------- */
+  .sheetbg{
+    position:absolute; inset:0; z-index:60; background:rgba(20,28,40,0.30);
+    backdrop-filter:blur(3px); -webkit-backdrop-filter:blur(3px);
+    opacity:0; pointer-events:none; transition:opacity .25s;
+  }
+  .sheetbg.show{ opacity:1; pointer-events:auto; }
+  .sheet{
+    position:absolute; left:0; right:0; bottom:0; z-index:61;
+    background:var(--glass-strong); backdrop-filter:var(--blur-bar); -webkit-backdrop-filter:var(--blur-bar);
+    border-top-left-radius:26px; border-top-right-radius:26px;
+    border-top:1px solid var(--glass-border);
+    box-shadow:0 -10px 40px rgba(20,30,50,0.22);
+    padding:10px 20px calc(env(safe-area-inset-bottom) + 24px);
+    transform:translateY(102%); transition:transform .32s cubic-bezier(.32,.72,0,1);
+    max-height:86%; overflow-y:auto;
+  }
+  .sheet.show{ transform:translateY(0); }
+  .sheet .grabber{ width:38px; height:5px; border-radius:3px; background:rgba(120,130,150,0.35); margin:0 auto 16px; }
+  .sheet h2{ font-size:22px; font-weight:700; letter-spacing:-0.4px; margin:0 0 4px; }
+  .sheet h3{ font-size:13px; font-weight:600; color:var(--ink-3); text-transform:uppercase; letter-spacing:0.5px; margin:20px 0 8px; }
+  .sheet p{ font-size:14px; line-height:1.55; color:var(--ink-2); margin:8px 0; }
+  .sheet p b{ color:var(--ink); }
+
+  /* ---------- Animaciones ---------- */
+  @keyframes rise{ from{ opacity:0; transform:translateY(14px); } to{ opacity:1; transform:translateY(0); } }
+  .anim{ animation:rise .5s cubic-bezier(.22,.7,.25,1) both; }
+  .anim:nth-child(2){ animation-delay:.04s; }
+  .anim:nth-child(3){ animation-delay:.08s; }
+  .anim:nth-child(4){ animation-delay:.12s; }
+  .anim:nth-child(5){ animation-delay:.16s; }
+  .anim:nth-child(6){ animation-delay:.20s; }
+  .anim:nth-child(7){ animation-delay:.24s; }
+
+  .empty{ text-align:center; color:var(--ink-3); font-size:14px; padding:40px 20px; }
+
+  @media (prefers-reduced-motion: reduce){
+    *{ animation:none !important; transition:none !important; scroll-behavior:auto !important; }
+  }

@@ -1,0 +1,17 @@
+{
+  "name": "OncoPróstata · Demo clínica",
+  "short_name": "OncoPróstata",
+  "description": "Prototipo de demostración para seguimiento de cáncer de próstata. Contenido ilustrativo, no asistencial.",
+  "lang": "es",
+  "start_url": ".",
+  "scope": ".",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#e7eef5",
+  "theme_color": "#dce7f0",
+  "icons": [
+    { "src": "assets/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "assets/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "assets/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
